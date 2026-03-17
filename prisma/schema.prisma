@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                        String        @id
+  username                  String?
+  firstName                 String?
+  lastName                  String?
+  languageCode              String?
+  isPremium                 Boolean       @default(false)
+  score                     Float         @default(0)
+  totalScore                Float         @default(0)
+  experience                Float         @default(0)
+  level                     Int           @default(1)
+  cps                       Float         @default(0)
+  goldenCookies             Float         @default(0)
+  tapsSinceLastGoldenCookie Float         @default(0)
+  lastLogin                 DateTime      @default(now())
+  dailyStreak               Int           @default(1)
+  lastClaimedDay            Float         @default(0)
+  availableSpins            Float         @default(10)
+  bonusSpins                Float         @default(0)
+  lastSpinRegen             DateTime      @default(now())
+  referralCount             Int           @default(0)
+  referredBy                String?
+  joinTimestamp             DateTime      @default(now())
+  isAdmin                   Boolean       @default(false)
+  isModerator               Boolean       @default(false)
+  isBanned                  Boolean       @default(false)
+  isHidden                  Boolean       @default(false)
+  maxStorage                Float         @default(1000)
+  lastCollected             DateTime      @default(now())
+  lastPhotoEasterEgg        DateTime?     @default(now())
+  berserkModeEndTime        Float?
+  blackMarketFullDayUntil   Float?
+  blackMarketSpins          Float?
+  clickFeverRemaining       Float?
+  clickMultiplier           Float?
+  cookieBombActiveUntil     Float?
+  cookieKingEndTime         Float?
+  cpsMultiplier             Float?
+  currentSessionId          String?
+  goldRushEndTime           Float?
+  invisibleEndTime          Float?
+  lastActive                DateTime      @default(now())
+  legendaryRecipeClaimed    Boolean?
+  nightShiftEndTime         Float?
+  friendCode                String?       @unique
+  totalReferralEarnings     Float         @default(0)
+  photoUrl                  String?       @db.Text
+  referralCommissionUntil   DateTime?
+  lastSpinResetDay          Float         @default(0)
+  totalTaps                 Float         @default(0)
+  lastLegendaryReset        DateTime?     @default(now())
+  customPhotoUrl            String?       @db.Text
+  agbAcceptedAt             DateTime?
+  backpack                  String?       @db.Text
+  privacyAcceptedAt         DateTime?
+  referrer                  Referral?     @relation("ReferrerUser")
+  referrals                 Referral[]    @relation("ReferredUsers")
+  trades                    Trade[]       @relation("TradeMaker")
+  tasks                     UserTask[]
+  upgrades                  UserUpgrade[]
+  friends      User[]        @relation("UserFriends")
+  friendsOf    User[]        @relation("UserFriends")
+}
+
+model UserUpgrade {
+  id        Int    @id @default(autoincrement())
+  userId    String
+  upgradeId String
+  level     Int    @default(1)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, upgradeId])
+}
+
+model Referral {
+  id             Int      @id @default(autoincrement())
+  referrerId     String
+  referredUserId String   @unique
+  createdAt      DateTime @default(now())
+  isPassive      Boolean  @default(false)
+  referredUser   User     @relation("ReferrerUser", fields: [referredUserId], references: [id], onDelete: Cascade)
+  referrer       User     @relation("ReferredUsers", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId], map: "Referral_referrerId_fkey")
+}
+
+model Trade {
+  id            String    @id @default(cuid())
+  makerId       String
+  makerName     String?
+  offeredType   String
+  offeredAmount Float
+  wantedType    String
+  wantedAmount  Float
+  status        String    @default("OPEN")
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+  takerId       String?
+  takerName     String?
+  maker         User      @relation("TradeMaker", fields: [makerId], references: [id], onDelete: Cascade)
+
+  @@index([makerId], map: "Trade_makerId_fkey")
+}
+
+model GlobalSettings {
+  id              String  @id @default("global")
+  maintenanceMode Boolean @default(false)
+  welcomeMessage  String?
+  announcement    String?
+  tradingEnabled  Boolean @default(false)
+}
+
+model AdminLog {
+  id         Int      @id @default(autoincrement())
+  adminId    String
+  adminName  String
+  targetId   String?
+  targetName String?
+  action     String
+  details    String?  @db.Text
+  timestamp  DateTime @default(now())
+}
+
+model UserTask {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  taskId      String
+  type        String
+  progress    Float    @default(0)
+  target      Float
+  isCompleted Boolean  @default(false)
+  isClaimed   Boolean  @default(false)
+  lastUpdated DateTime @default(now())
+  expiresAt   DateTime
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taskId])
+}

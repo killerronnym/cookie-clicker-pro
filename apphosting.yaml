@@ -1,0 +1,5 @@
+# The runtime to use when running your app
+runtime: nextjs
+
+# The region to deploy your app to
+region: us-central1

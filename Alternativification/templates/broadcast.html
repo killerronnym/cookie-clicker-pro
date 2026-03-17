@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pup_Rinno.CGN - Broadcast Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Flatpickr for nice datetime picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+
+    <style>
+        :root {
+            --primary: #cc9900;
+            --primary-hover: #e6ac00;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(204, 153, 0, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #cc9900, #f8fafc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(204, 153, 0, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        textarea {
+            height: 180px;
+            resize: vertical;
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 6px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-preview {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-preview:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-send {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-send:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(204, 153, 0, 0.4);
+        }
+
+        #preview-area {
+            margin-top: 32px;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            display: none;
+        }
+
+        .preview-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .preview-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .telegram-inline-button {
+            display: block;
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #38bdf8;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .telegram-inline-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .status-msg {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        #image_file {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .btn-upload-custom {
+            background: var(--primary);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            pointer-events: none;
+            /* Let the underlying input handle the click */
+        }
+
+        #file-name-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Micro-animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .calendar-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            left: 16px;
+            color: var(--primary);
+            pointer-events: none;
+        }
+
+        #send_time {
+            padding-left: 45px;
+            cursor: pointer;
+        }
+
+        .container {
+            animation: fadeIn 0.8s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Broadcast Center</h1>
+            <p class="subtitle">Sende Updates an alle Keks-Profis</p>
+        </header>
+
+        <form id="broadcast-form" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>BILD AUSWÄHLEN (VOM DESKTOP)</label>
+                <div class="file-upload-wrapper">
+                    <div class="btn-upload-custom">📁 Bild wählen</div>
+                    <span id="file-name-label">Keine Datei ausgewählt</span>
+                    <input type="file" id="image_file" name="image_file" accept="image/*" onchange="updatePreview()">
+                </div>
+                <p class="help-text">Klicke oben, um ein Bild von deinem PC auszuwählen.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Nachricht (HTML erlaubt)</label>
+                <textarea id="message" name="message" required
+                    placeholder="Hallo Kekse-Bäcker! Ein neues Update ist da..."></textarea>
+                <p class="help-text">Erlaubte Tags: &lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;a href="..."&gt;, &lt;code&gt;.
+                </p>
+            </div>
+
+            <div class="form-group"
+                style="background: rgba(15, 23, 42, 0.4); padding: 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="use_button" name="use_button"
+                        style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary);"
+                        onchange="toggleButtonOptions(); updatePreview();">
+                    <label for="use_button" style="margin: 0; cursor: pointer; color: var(--text);">🔗 Telegram Mini App
+                        Button anfügen</label>
+                </div>
+
+                <div id="button-options"
+                    style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <label for="button_text" style="font-size: 0.8rem; color: var(--text-dim);">Text auf dem
+                        Button</label>
+                    <input type="text" id="button_text" name="button_text" value="🎮 Jetzt Spielen"
+                        oninput="updatePreview()" style="margin-bottom: 15px; padding: 12px;">
+
+                    <label for="button_url" style="font-size: 0.8rem; color: var(--text-dim);">Zeil-URL (Optional,
+                        Standard-Link aus .env wird genutzt falls leer)</label>
+                    <input type="text" id="button_url" name="button_url" placeholder="https://t.me/RdTestbot_bot/cooki"
+                        style="padding: 12px;">
+                </div>
+            </div>
+
+            <div id="preview-area">
+                <span class="preview-label">Vorschau (Telegram Style):</span>
+                <div class="preview-content" id="preview-content"></div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label for="send_time">Geplanter Versand (Optional - Deutsche Zeit):</label>
+                <div class="calendar-wrapper">
+                    <svg class="calendar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <input type="text" id="send_time" name="send_time" class="input-text"
+                        placeholder="Klicken, um Datum & Uhrzeit auszuwählen...">
+                </div>
+                <p class="help-text">Lass dieses Feld leer, um die Nachricht sofort zu senden.</p>
+            </div>
+
+            <div class="status-msg" id="status-msg"></div>
+
+            <div class="form-group"
+                style="display: flex; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.4); padding: 12px; border-radius: 8px;">
+                <input type="checkbox" id="is_test" name="is_test" checked
+                    style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary);">
+                <label for="is_test" style="margin: 0; cursor: pointer; color: var(--text);">Wartungsmodus / Test (Nur
+                    an Admin senden)</label>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-send" id="send-btn">
+                    <span>🚀 Broadcast Senden</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleButtonOptions() {
+            const useBtn = document.getElementById('use_button').checked;
+            document.getElementById('button-options').style.display = useBtn ? 'block' : 'none';
+        }
+
+        function updatePreview() {
+            const msg = document.getElementById('message').value;
+            const fileInput = document.getElementById('image_file');
+            const previewArea = document.getElementById('preview-area');
+            const previewContent = document.getElementById('preview-content');
+
+            const useButton = document.getElementById('use_button') ? document.getElementById('use_button').checked : false;
+            const buttonText = document.getElementById('button_text') ? document.getElementById('button_text').value || '🎮 Jetzt Spielen' : '';
+
+            previewArea.style.display = 'block';
+
+            let buttonHtml = useButton ? `<div class="telegram-inline-button">${buttonText}</div>` : '';
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                document.getElementById('file-name-label').innerText = file.name;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const imgHtml = `<img src="${e.target.result}" style="max-width: 100%; border-radius: 8px; margin-bottom: 12px;">`;
+                    previewContent.innerHTML = imgHtml + `<div style="white-space: pre-wrap;">${msg}</div>` + buttonHtml;
+                }
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                const nameLabel = document.getElementById('file-name-label');
+                if (nameLabel) nameLabel.innerText = 'Keine Datei ausgewählt';
+                previewContent.innerHTML = `<div style="white-space: pre-wrap;">${msg}</div>` + buttonHtml;
+            }
+        }
+
+        // Listen for message changes to update preview in real-time
+        document.getElementById('message').addEventListener('input', updatePreview);
+
+        function updateButtonState() {
+            const btn = document.getElementById('send-btn');
+            const isTest = document.getElementById('is_test').checked;
+            const isScheduled = document.getElementById('send_time').value !== '';
+
+            let actionText = isScheduled ? '⏳ Geplant Senden' : '🚀 Sofort Senden';
+
+            if (isTest) {
+                btn.style.background = 'linear-gradient(135deg, var(--primary) 0%, #d97706 100%)';
+                btn.innerHTML = `<span>${actionText} (Nur Test)</span>`;
+            } else {
+                btn.style.background = 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+                btn.innerHTML = `<span>🚨 ${actionText} an ALLE</span>`;
+            }
+        }
+
+        document.getElementById('is_test').addEventListener('change', updateButtonState);
+        document.getElementById('send_time').addEventListener('input', updateButtonState);
+
+        // Trigger initial state
+        updateButtonState();
+
+        document.getElementById('broadcast-form').onsubmit = async (e) => {
+            e.preventDefault();
+
+            const sendBtn = document.getElementById('send-btn');
+            const statusMsg = document.getElementById('status-msg');
+
+            const isTest = document.getElementById('is_test').checked;
+            const originalBg = sendBtn.style.background;
+
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span>⏳ Sende...</span>';
+
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/broadcast', {
+                    method: 'POST',
+                    body: formData, // No content-type header, browser sets it for FormData
+                });
+
+                const result = await response.json();
+
+                statusMsg.style.display = 'block';
+                if (response.ok) {
+                    statusMsg.className = 'status-msg status-success';
+                    if (result.scheduled) {
+                        statusMsg.innerText = `Erfolg! Broadcast geplant für: ${result.time}`;
+                    } else {
+                        statusMsg.innerText = `Erfolg! Nachricht an ${result.count} User gesendet.`;
+                    }
+                    e.target.reset();
+                    // Reset button and preview
+                    updateButtonState();
+                    document.getElementById('preview-area').style.display = 'none';
+                    document.getElementById('file-name-label').innerText = 'Keine Datei ausgewählt';
+                } else {
+                    statusMsg.className = 'status-msg status-error';
+                    statusMsg.innerText = `Fehler: ${result.error}`;
+                    sendBtn.disabled = false;
+                    updateButtonState();
+                }
+            } catch (error) {
+                statusMsg.style.display = 'block';
+                statusMsg.className = 'status-msg status-error';
+                statusMsg.innerText = `Netzwerkfehler: ${error.message}`;
+                updateButtonState();
+            } finally {
+                sendBtn.disabled = false;
+            }
+        };
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/de.js"></script>
+    <script>
+        flatpickr("#send_time", {
+            enableTime: true,
+            dateFormat: "Y-m-d\\TH:i",
+            locale: "de",
+            time_24hr: true,
+            minDate: "today",
+            onChange: function (selectedDates, dateStr, instance) {
+                // The native change event might not fire perfectly with custom UI,
+                // so we manually call our UI update function here when the date changes.
+                if (typeof updateButtonState === 'function') {
+                    updateButtonState();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

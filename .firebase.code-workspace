@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": ".firebase"
+		},
+		{
+			"path": ".idx"
+		},
+		{
+			"path": "docs"
+		},
+		{
+			"path": "Neu"
+		},
+		{
+			"path": "public"
+		},
+		{
+			"path": "src"
+		}
+	]
+}

@@ -1,0 +1,32 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    libfreetype6-dev \
+    libjpeg-dev \
+    zlib1g-dev \
+    fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements or directly install
+RUN pip install --no-cache-dir \
+    Flask \
+    mysql-connector-python \
+    requests \
+    pytz \
+    python-dotenv \
+    Pillow
+
+# Copy the Alternativification folder
+COPY Alternativification/ /app/Alternativification/
+
+# Create uploads directory
+RUN mkdir -p /app/Alternativification/uploads
+
+EXPOSE 9011
+
+# Start the unified system
+CMD ["python", "-u", "Alternativification/start_system.py"]

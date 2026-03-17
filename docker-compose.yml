@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: CookieApp
+    restart: always
+    ports:
+      - "9010:9002"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./backups:/app/backups
+      - ./public/uploads:/app/public/uploads
+      - /volume1/docker/Notification/Alternativification/uploads:/app/public/bot-uploads
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: CookieNotification
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "9011:9011"
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    depends_on:
+      - app

@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "Represents a player in the game.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The Telegram user ID as a string."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's Telegram username."
+        },
+        "score": {
+          "type": "number",
+          "description": "The player's current score (number of cookies)."
+        },
+        "cps": {
+          "type": "number",
+          "description": "The player's cookies per second."
+        },
+        "upgrades": {
+          "type": "object",
+          "description": "A map of purchased upgrades and their levels. The keys are upgrade IDs and values are the number of owned upgrades."
+        },
+        "lastLogin": {
+          "type": "number",
+          "description": "Timestamp of the last login, used for calculating offline earnings."
+        },
+        "dailyStreak": {
+          "type": "number",
+          "description": "The player's current daily reward streak, from 0 to 30."
+        },
+        "lastClaimedDay": {
+          "type": "number",
+          "description": "Timestamp representing the start of the last day a daily reward was claimed."
+        }
+      },
+      "required": ["id", "firstName", "score", "cps", "upgrades", "lastLogin", "dailyStreak", "lastClaimedDay"]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/user"
+      },
+      "description": "Stores individual user game data, where userId is the Telegram user ID."
+    }
+  }
+}

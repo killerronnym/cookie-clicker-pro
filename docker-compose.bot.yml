@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: CookieNotification
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "9011:9011"
+    volumes:
+      - ./Alternativification/uploads:/app/Alternativification/uploads

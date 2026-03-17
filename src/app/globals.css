@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 24 20% 5%;
+    --foreground: 45 10% 98%;
+    --card: 24 15% 8%;
+    --card-foreground: 45 10% 98%;
+    --popover: 24 20% 5%;
+    --popover-foreground: 45 10% 98%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 24 10% 5%;
+    --secondary: 24 12% 12%;
+    --secondary-foreground: 45 10% 98%;
+    --muted: 24 10% 12%;
+    --muted-foreground: 24 5% 70%;
+    --accent: 42 100% 60%;
+    --accent-foreground: 24 10% 5%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 24 10% 18%;
+    --input: 24 10% 18%;
+    --ring: 38 92% 50%;
+    --radius: 1rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground overflow-hidden fixed inset-0;
+    height: 100dvh;
+    width: 100vw;
+    touch-action: manipulation;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .glass-card {
+    @apply bg-secondary/40 backdrop-blur-md border border-white/5 shadow-lg relative overflow-hidden;
+  }
+
+  .premium-gradient {
+    background: radial-gradient(circle at center, hsl(var(--primary) / 0.15) 0%, transparent 70%);
+  }
+}
+
+@keyframes pulse-cookie {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.02); filter: brightness(1.1); }
+}
+
+@keyframes float-bg {
+  0%, 100% { transform: translateY(0) rotate(-15deg); }
+  50% { transform: translateY(-30px) rotate(-15deg); }
+}
+
+.animate-float-bg {
+  animation: float-bg 8s ease-in-out infinite;
+}
+
+.animate-pulse-cookie {
+  animation: pulse-cookie 3s ease-in-out infinite;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.3);
+  border-radius: 10px;
+}
